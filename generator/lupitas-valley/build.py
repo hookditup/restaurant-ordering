@@ -57,7 +57,40 @@ def schema():
         'sameAs': ['https://instagram.com/lupitasvalley'],
         'openingHoursSpecification': [{'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], 'opens': '10:30', 'closes': '21:00'}, {'@type': 'OpeningHoursSpecification', 'dayOfWeek': ['Friday', 'Saturday'], 'opens': '10:30', 'closes': '22:00'}]}, ensure_ascii=False)
 
+# Search titles and descriptions (Dec 2026 SEO pass). A page listed here uses these instead of the ones passed to page().
+APPS = 'Dine in or order on DoorDash or Uber Eats.'
+META = {
+ '/': ("Best Mexican Food in Heber City, UT | Lupita's Valley", "Lupita's Valley is a family-run Mexican restaurant and bar in Heber City, UT, cooking Michoac\u00e1n family recipes. " + APPS),
+ '/menu': ("Lupita's Valley Menu | Mexican Food in Heber City, UT", "See the Lupita's Valley menu: tacos, enchiladas, mole, pozole, brunch and more in Heber City, UT. Order pickup or delivery on DoorDash or Uber Eats."),
+ '/reservations': ("Reservations | Lupita's Valley, Heber City", "Book a table at Lupita's Valley in Heber City, UT. Pick a day and time online; most parties are confirmed instantly by email."),
+ '/page/our-story': ("About Us | Lupita's Valley", "Meet Lupita and Carla Cruz-Calder\u00f3n, the mother-daughter team behind Lupita's Valley in Heber City, UT, with recipes rooted in Michoac\u00e1n."),
+ '/page/contact-us': ("Contact Us | Lupita's Valley", "Contact Lupita's Valley at 650 W 100 S #10, Heber City, UT. Call (435) 654-3465 or send us a message. See our hours and get directions."),
+ '/page/drinks': ("Drinks | Lupita's Valley", "Scratch margaritas, specialty cocktails, aguas frescas, coconut horchata and cane sugar sodas at Lupita's Valley in Heber City, UT."),
+ '/page/parties': ("Parties & Events | Lupita's Valley", "Host birthdays, quincea\u00f1eras, showers and office dinners for 6 to 50 guests at Lupita's Valley in Heber City, UT. Send us your date and party size."),
+ '/page/pdf-menus': ("Menus | Lupita's Valley", "View Lupita's Valley's dine-in menus: dinner, brunch, kids, appetizers, desserts, soft drinks, spirits and cocktails. Heber City, UT."),
+ '/careers': ("We're Hiring at Lupita's Valley", "Join the team at Lupita's Valley, a family-run Mexican restaurant in Heber City, UT. Tell us a little about yourself and apply online today."),
+ '/accessibility': ("Accessibility - Lupita's Valley", "How the Lupita's Valley website supports accessibility (WCAG 2.2 AA), and how to contact us in Heber City, UT if anything is hard to use."),
+ '/privacy': ("Privacy Policy | Lupita's Valley", "How Lupita's Valley in Heber City, UT collects and uses the information you enter on our website, including reservations, rewards and text messages."),
+ '/terms': ("Terms and Policies - Lupita's Valley", "Terms for using the Lupita's Valley website in Heber City, UT, including menu and price changes, reservation requests and text message terms."),
+ '/tags/delivery': ("Lupita's Valley offers Delivery in Heber City, UT", "Get Lupita's Valley delivered in Heber City, UT. Order our tacos, enchiladas, mole and more for delivery on DoorDash or Uber Eats."),
+ '/tags/takeout': ("Lupita's Valley offers Takeout in Heber City, UT", "Takeout from Lupita's Valley in Heber City, UT. Order pickup on DoorDash or Uber Eats, or call (435) 654-3465 to order ahead."),
+ '/tags/brunch': ("Brunch in Heber City, UT | Lupita's Valley", "Brunch at Lupita's Valley in Heber City, UT: chilaquiles, huevos rancheros, omelettes and Mexican brunch specials. " + APPS),
+ '/tags/breakfast': ("Breakfast in Heber City, UT | Lupita's Valley", "Mexican breakfast at Lupita's Valley in Heber City, UT: chilaquiles, huevos rancheros, omelettes and more. " + APPS),
+ '/tags/lunch': ("Lunch in Heber City, UT | Lupita's Valley", "Lunch at Lupita's Valley in Heber City, UT: traditional Mexican plates, quesadillas and more, rooted in Michoac\u00e1n. " + APPS),
+ '/tags/dinner': ("Dinner in Heber City, UT | Lupita's Valley", "Dinner at Lupita's Valley in Heber City, UT: mole, chiles rellenos, camarones a la diabla and other specialty dishes. " + APPS),
+ '/tags/camarones-a-la-diabla': ("Camarones a la Diabla in Heber City, UT | Lupita's Valley", None),
+}
+def tag_desc(label, dishes):
+    """A tag page's description from its real dishes, at most 160 characters."""
+    names = [d for d in dict.fromkeys(dishes) if d.lower() != label.lower()]
+    for n in range(min(4, len(names)), 0, -1):
+        more = ' and more' if n < len(names) else ''
+        d = f"{label} at Lupita's Valley in Heber City, UT: {', '.join(names[:n])}{more}. {APPS}"
+        if len(d) <= 160: return d
+    return f"{label} at Lupita's Valley in Heber City, UT. Mexican cooking rooted in Michoac\u00e1n. {APPS}"
+
 def page(path, title, desc, body, active='', extra_head='', robots=''):
+    t2, d2 = META.get(path, (None, None)); title = t2 or title; desc = d2 or desc
     nav = ''.join(f'<a href="{h}"' + (' aria-current="page"' if h == active else '') + f'>{e(n)}</a>' for n, h in NAV)
     more = ''.join(f'<a href="{h}">{e(n)}</a>' for n, h in MORE)
     foot = ''.join(f'<li><a href="{h}">{e(n)}</a></li>' for n, h in NAV + MORE)
@@ -124,7 +157,7 @@ def card(i):
     return f'''<article class="item{'' if pic else ' noimg'}" data-item="{e(i['ext'])}"><div class="item-t"><h3>{e(i['name'])}</h3><p>{e(i['desc'])}</p><span class="price">{e(i['price'])}</span></div>{pic}</article>'''
 def feat(n):
     i = BY[n]
-    return f'<a class="feat" href="/menu#{cid(next(c["name"] for c in CATS if i in c["items"]))}">{img(f"/img/menu/{i["img"]}.webp", "", 400, 300)}<span>{e(n)}</span></a>'
+    return f'<a class="feat" href="/menu#{cid(next(c["name"] for c in CATS if i in c["items"]))}">{img(f"/img/menu/{i["img"]}.webp", f"{n} at Lupita's Valley, Heber City", 400, 300)}<span>{e(n)}</span></a>'
 def location_block():
     hours = ''.join(f'<li><span>{d}</span><span>{t}</span></li>' for d, t in HOURS)
     return f'''<section class="sec"><div class="wrap loc"><div><h2>Our location</h2><h3>Lupita's Valley</h3><p>{addr(ADDR1 + '<br>' + ADDR2)}</p>
@@ -359,7 +392,7 @@ LIVE_H2 = {'burritos': 'Irresistible Burritos Await You', 'omelette': 'Omelette 
 DELIVERY_H2 = {k: 'Convenient Delivery and Pickup Options' for k in ('burritos', 'quesadillas', 'carnitas', 'tacos', 'brunch', 'quesabirria', 'pozole', 'enchiladas', 'guacamole', 'fajitas')}
 DELIVERY_H2['delivery'] = 'Convenient Delivery and Pickup Choices'
 def tags():
-    all_t = {k: (T.format(v[0]), D.format(v[0]), v[1], v[2], v[3]) for k, v in TAGS.items()}; all_t.update(TAGS2)
+    all_t = {k: (T.format(v[0]), tag_desc(v[0], v[3]), v[1], v[2], v[3]) for k, v in TAGS.items()}; all_t.update(TAGS2)
     for k, (ti, de, h1, h2, its) in all_t.items():
         h2 = LIVE_H2.get(k, h2)
         featured = f'<section class="sec"><div class="wrap"><div class="head-row"><h2>Featured</h2>{btn("View menu", "/menu", "ghost")}</div><div class="feats">{"".join(feat(n) for n in FEATURED)}</div></div></section>'
