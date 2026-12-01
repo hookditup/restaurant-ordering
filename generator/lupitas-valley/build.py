@@ -227,7 +227,7 @@ def menu():
     body = f'''<section class="phead"><div class="wrap"><h1>Lupita's Valley Menu</h1><p>{addr(ADDR1 + ', Heber City, UT')} · <span data-today></span></p><div class="row" style="justify-content:center">{order_btn()}{btn('Dine-In Menu', '/page/pdf-menus', 'ghost')}</div></div></section>
 <div class="wrap menu"><div id="ro-menu"><section class="cat"><h2>Popular</h2><div class="items">{pop}</div></section>{secs}</div></div>
 <script src="/assets/ordering/ordering.js" defer></script>'''
-    page('/menu', "Lupita's Valley Online Menu | Best Mexican Food in Heber City", "Lupita's Valley Online Menu. Save Money Ordering Directly Here. Healthy Options. Fast Service. Friendly Team. Top Rated.", body, '/menu', f'<link rel="stylesheet" href="/assets/ordering/ordering.css">\n<script type="application/ld+json">{menu_ld}</script>\n')
+    page('/menu', "Lupita's Valley Online Menu | Best Mexican Food in Heber City", "Lupita's Valley menu in Heber City. Order pickup or delivery on DoorDash or Uber Eats. Healthy Options. Fast Service. Friendly Team. Top Rated.", body, '/menu', f'<link rel="stylesheet" href="/assets/ordering/ordering.css">\n<script type="application/ld+json">{menu_ld}</script>\n')
 
 def pdfs():
     L = [('Dinner', 'dinner'), ('Brunch', 'brunch'), ('Kids Menu', 'kids'), ('Appetizers', 'appetizers'), ('Desserts', 'desserts'), ('Soft Drinks', 'soft-drinks'), ('Spirits and Cocktails', 'spirits-cocktails')]

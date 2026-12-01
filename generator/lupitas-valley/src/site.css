@@ -91,3 +91,5 @@ body{padding-bottom:56px}.bar{display:grid;grid-template-columns:repeat(2,1fr);p
 .special{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.2rem}.special h3{margin:0 0 .35rem;font-family:var(--serif);font-size:1.25rem}.special p{margin:0 0 .75rem;color:var(--mute)}
 .hours-note{background:var(--cream);border-radius:var(--r);padding:.55rem .75rem;margin:.5rem 0;font-size:.95rem}
 .bday{display:grid;grid-template-columns:2fr 1fr;gap:.75rem}
+
+.apps-pick{border:0;border-radius:14px;padding:1.5rem;width:min(420px,calc(100vw - 32px));text-align:center}.apps-pick::backdrop{background:rgb(0 0 0/.5)}.apps-pick h2{margin:0 0 .25rem;font-size:1.4rem}.apps-pick p{margin:0 0 1rem;color:var(--mute)}.apps-row{display:grid;gap:.6rem;margin-bottom:1rem}.apps-row .btn{width:100%;min-height:48px;font-weight:600}

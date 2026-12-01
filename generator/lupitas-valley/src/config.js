@@ -11,11 +11,18 @@ window.LV = {
   trackUrl: 'https://restaurant-attribution.vercel.app'
 };
 
-/* Online ordering connection. The key is public by design; security rules live in the database. */
+/* Online ordering connection. The key is public by design; security rules live in the database.
+   apps: while set, the site takes no orders itself. Every order button offers these apps instead,
+         and the menu page shows the menu with app buttons (no cart). Remove it to turn our own
+         online ordering back on. */
 window.RO = {
   url: 'https://khvwoynoqnatcqgvoyar.supabase.co',
   key: 'sb_publishable_kdiyPT_FKfxLkvmjIVbV7g_CFZaPe2H',
-  restaurant: 'lupitas-valley'
+  restaurant: 'lupitas-valley',
+  apps: [
+    { name: 'DoorDash', url: 'https://www.doordash.com/store/lupitas-valley-heber-city-2161325/' },
+    { name: 'Uber Eats', url: 'https://www.ubereats.com/store/lupitas-valley/J8hRhYuBUSerEvtNn99RPw' }
+  ]
 };
 
 /* Marketing attribution: records which post, ad, link or QR code brought each guest, so orders,

@@ -15,8 +15,31 @@
     el.textContent = h ? 'Today: ' + h[0] + ' - ' + h[1] : 'Closed today';
   });
 
-  // Order buttons
-  if (cfg.orderUrl) {
+  // Order buttons. When ordering goes through delivery apps (RO.apps), each one opens a chooser.
+  var apps = (window.RO && window.RO.apps) || [];
+  if (apps.length) {
+    var pick = document.createElement('dialog');
+    pick.className = 'apps-pick';
+    pick.setAttribute('aria-labelledby', 'apps-pick-h');
+    pick.innerHTML = '<h2 id="apps-pick-h">Order pickup or delivery</h2><p>Choose your app:</p><div class="apps-row"></div><button type="button" class="btn ghost sm" data-close>Close</button>';
+    apps.forEach(function (x) {
+      var a = document.createElement('a');
+      a.className = 'btn'; a.href = x.url; a.rel = 'noopener'; a.target = '_blank'; a.textContent = x.name;
+      pick.querySelector('.apps-row').appendChild(a);
+    });
+    pick.querySelector('[data-close]').addEventListener('click', function () { pick.close(); });
+    pick.addEventListener('click', function (ev) { if (ev.target === pick) pick.close(); });
+    document.body.appendChild(pick);
+    var openPick = function (ev) { if (pick.showModal) { ev.preventDefault(); pick.showModal(); } };
+    document.querySelectorAll('[data-order]').forEach(function (a) {
+      a.href = apps[0].url;
+      a.firstChild.textContent = 'Order now ';
+      a.addEventListener('click', openPick);
+    });
+    var obar = document.querySelector('[data-order-bar]');
+    if (obar) { obar.href = apps[0].url; obar.textContent = 'Order'; obar.addEventListener('click', openPick); }
+    window.LVOrderApps = function () { if (pick.showModal) pick.showModal(); };
+  } else if (cfg.orderUrl) {
     document.querySelectorAll('[data-order]').forEach(function (a) {
       a.href = cfg.orderUrl;
       a.firstChild.textContent = 'Order online ';
