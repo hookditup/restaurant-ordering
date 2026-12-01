@@ -80,6 +80,23 @@ META = {
  '/tags/dinner': ("Dinner in Heber City, UT | Lupita's Valley", "Dinner at Lupita's Valley in Heber City, UT: mole, chiles rellenos, camarones a la diabla and other specialty dishes. " + APPS),
  '/tags/camarones-a-la-diabla': ("Camarones a la Diabla in Heber City, UT | Lupita's Valley", None),
 }
+# Every title: topic first, then " | Lupita's Valley" (at most 60 characters, so Google shows it whole).
+BRAND = " | Lupita's Valley"; LOC = ' in Heber City, UT'
+TITLES = {
+ '/': 'Best Mexican Food' + LOC, '/menu': 'Mexican Food Menu' + LOC, '/page/pdf-menus': 'Dine-In Menus' + LOC,
+ '/page/drinks': 'Margaritas & Drinks' + LOC, '/catering': 'Catering' + LOC, '/reservations': 'Reservations' + LOC,
+ '/page/parties': 'Parties & Events' + LOC, '/rewards': 'Rewards Program' + LOC, '/careers': 'Restaurant Jobs' + LOC,
+ '/page/our-story': 'About Us', '/page/contact-us': 'Contact Us', '/gift-cards': 'Gift Cards', '/questions': 'Questions & Answers',
+ '/review': 'Leave a Review', '/privacy': 'Privacy Policy', '/terms': 'Terms and Policies', '/accessibility': 'Accessibility',
+ '/tags/delivery': 'Mexican Food Delivery' + LOC, '/tags/takeout': 'Mexican Takeout' + LOC, '/tags/brunch': 'Brunch' + LOC,
+ '/tags/breakfast': 'Breakfast' + LOC, '/tags/lunch': 'Lunch' + LOC, '/tags/dinner': 'Dinner' + LOC,
+}
+SMALL = {'a', 'la', 'de', 'y', 'and', 'of', 'in'}
+def tag_title(dish):
+    """'Best Grilled Chicken in Heber City, UT | Lupita's Valley', dropping 'Best' if it would run past 60 characters."""
+    d = ' '.join(w if i and w.lower() in SMALL else w[:1].upper() + w[1:] for i, w in enumerate(dish.split()))
+    t = f'Best {d}{LOC}{BRAND}'
+    return t if len(t) <= 60 else f'{d}{LOC}{BRAND}'
 def tag_desc(label, dishes):
     """A tag page's description from its real dishes, at most 160 characters."""
     names = [d for d in dict.fromkeys(dishes) if d.lower() != label.lower()]
@@ -91,6 +108,8 @@ def tag_desc(label, dishes):
 
 def page(path, title, desc, body, active='', extra_head='', robots=''):
     t2, d2 = META.get(path, (None, None)); title = t2 or title; desc = d2 or desc
+    if path in TITLES: title = TITLES[path] + BRAND
+    elif path.startswith('/tags/') and title.endswith(LOC + BRAND): title = tag_title(re.sub(r'^Best ', '', title[: -len(LOC + BRAND)]))
     nav = ''.join(f'<a href="{h}"' + (' aria-current="page"' if h == active else '') + f'>{e(n)}</a>' for n, h in NAV)
     more = ''.join(f'<a href="{h}">{e(n)}</a>' for n, h in MORE)
     foot = ''.join(f'<li><a href="{h}">{e(n)}</a></li>' for n, h in NAV + MORE)
