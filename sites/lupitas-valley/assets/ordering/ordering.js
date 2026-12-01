@@ -27,6 +27,8 @@
   // Table QR ordering (?table=12) and catering (order days ahead, with a minimum).
   let tableLabel = null, catering = false, cateringSlots = [];
   const items = new Map();
+  // Ordering through delivery apps only (window.RO.apps): show the menu with app buttons, no cart or checkout.
+  const apps = Array.isArray(cfg.apps) ? cfg.apps.filter((a) => a && a.name && /^https:\/\//.test(a.url)) : [];
 
   const post = (body) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ restaurant: cfg.restaurant, ...body }) }).then((r) => r.json());
 
@@ -109,6 +111,7 @@
       pickup = slots[0] || null;
       for (const c of menu.categories) for (const i of c.items) items.set(i.id, { item: i, category: c });
       cart = cart.filter((l) => items.has(l.id));
+      if (apps.length) { renderApps(); window.dispatchEvent(new CustomEvent('ro:ready')); return; }
       await loadAccount();
       await reorderFromLink();
       render();
@@ -184,6 +187,21 @@
     root.querySelector('#ro-acct').addEventListener('click', () => openAccount());
     root.querySelectorAll('[data-item]').forEach((b) => b.addEventListener('click', () => openItem(b.dataset.item)));
     updateCartButton();
+    watchJump();
+  }
+
+  function renderApps() {
+    const cats = menu.categories; // the apps have their own hours, so show every section
+    const buttons = apps.map((a) => `<a class="ro-appbtn" href="${esc(a.url)}" rel="noopener" target="_blank">Order on ${esc(a.name)}</a>`).join('');
+    const plain = (i) => `<div class="ro-item ro-item-static">
+      <span class="ro-item-t"><strong>${esc(i.name)}</strong><span>${esc(i.description)}</span><b>${fromPrice(i)}</b></span>
+      ${i.image ? `<img src="${esc(i.image)}" alt="${esc(i.name)}" width="110" height="110" loading="lazy">` : ''}
+    </div>`;
+    root.innerHTML = `<section class="ro-apps" aria-label="Order online"><p><strong>Order pickup or delivery</strong></p><div class="ro-apps-row">${buttons}</div></section>
+      <nav class="ro-jump" aria-label="Menu categories">${cats.map((c) => `<a href="#${slug(c.name)}">${esc(c.name)}</a>`).join('')}</nav>
+      ${cats.map((c) => `<section class="ro-cat" id="${slug(c.name)}"><h2>${esc(c.name)}</h2>
+        ${c.note ? `<p class="ro-note">${esc(c.note)}</p>` : ''}${c.description ? `<p class="ro-note">${esc(c.description)}</p>` : ''}
+        <div class="ro-items">${c.items.map(plain).join('')}</div></section>`).join('')}`;
     watchJump();
   }
 
